@@ -24,10 +24,10 @@ const Contact = () => {
         <div className="flex flex-col justify-center items-start gap-6">
           <p className="font-semibold text-xl text-gray-600">Cửa Hàng Của Chúng Tôi</p>
           <p className="text-gray-500">
-            54709 Wilmax Station <br /> Suite 350, Washington, USA
+            139 Cầu Giấy <br />
           </p>
           <p className="text-gray-500">
-            SĐT: (0)96 317 8476 <br /> Email: vuthanhtuyen911@gmail.com
+            SĐT: (0)968 223 358 <br /> Email: lethetrung2@gmail.com
           </p>
           <p className="font-semibold text-gray-500">Cơ Hội Nghề Nghiệp</p>
           <p className="text-gray-500">

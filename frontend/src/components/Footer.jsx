@@ -24,14 +24,14 @@ const Footer = () => {
         <div>
           <h3 className="text-xl font-medium mb-5">LIÊN HỆ</h3>
           <ul className="flex flex-col gap-1 text-gray-600">
-            <li>Điện thoại: +1 123 456 7890</li>
-            <li>Email: contact@foreveryou.com</li>
+            <li>Điện thoại: +84 968 223 358</li>
+            <li>Email: lethetrung2@gmail.com</li>
           </ul>
         </div>
       </div>
       <div>
         <hr />
-        <p className="py-5 text-sm text-center">Bản quyền 2024@forever.com - Mọi quyền được bảo lưu</p>
+        <p className="py-5 text-sm text-center">Bản quyền lethetrung2@gmail.com - Mọi quyền được bảo lưu</p>
       </div>
     </div>
   );
