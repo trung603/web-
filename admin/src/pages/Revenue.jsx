@@ -97,24 +97,24 @@ const Revenue = ({ token, totalRevenue = 0 }) => {
           <p className="text-xl font-bold text-red-600">{totalImportCost.toLocaleString()} {currency}</p>
         </div>
 
-        <div className="bg-gray-100 p-4 rounded-lg">
+        {/* <div className="bg-gray-100 p-4 rounded-lg">
           <p className="text-sm text-gray-500">Lợi nhuận ròng:</p>
           <p className={`text-xl font-bold ${profit >= 0 ? "text-green-600" : "text-red-600"}`}>
             {profit.toLocaleString()} {currency}
           </p>
-        </div>
+        </div> */}
       </div>
 
       {/* Danh sách đơn hàng và tổng giá nhập */}
 <div className="mt-6">
   <h4 className="text-lg font-bold">📦 Tổng doanh thu từ đơn hàng</h4>
 
-  <div className="bg-gray-50 p-4 rounded-lg shadow-sm flex justify-between">
+  {/* <div className="bg-gray-50 p-4 rounded-lg shadow-sm flex justify-between">
     <span className="text-gray-600">Tổng giá nhập của các đơn hàng:</span>
     <span className="text-xl font-bold text-red-600">
       {totalImportCostFromOrders.toLocaleString()} {currency}
     </span>
-  </div>
+  </div> */}
 
   {/* Hiển thị lợi nhuận */}
   <div className="bg-gray-50 p-4 mt-4 rounded-lg shadow-sm flex justify-between">

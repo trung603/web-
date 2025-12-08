@@ -1,7 +1,7 @@
-import React from 'react'
 import Title from '../components/Title'
 import { assets } from '../assets/frontend_assets/assets'
 import NewsletterBox from '../components/NewsletterBox'
+import { Link } from 'react-router-dom'
 
 const Contact = () => {
   return (
@@ -34,7 +34,9 @@ const Contact = () => {
             Tìm hiểu thêm về đội ngũ của chúng tôi và các vị trí tuyển dụng.
           </p>
           <button className="border border-black px-8 py-4 text-sm hover:bg-black hover:text-white transition-all duration-500">
-            Khám Phá Việc Làm
+            <Link to="https://www.facebook.com/icecream1102" target="_blank" rel="noopener noreferrer">
+              Khám Phá Việc Làm
+            </Link>
           </button>
         </div>
       </div>

@@ -122,7 +122,7 @@ const AdminDashboard = ({ token }) => {
         <div className="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           <div className="p-4 bg-white shadow-md rounded-lg flex flex-col items-center">
             <span className="text-4xl">📦</span>
-            <p className="text-lg font-semibold mt-2">Tổng số sản phẩm</p>
+            <p className="text-lg font-semibold mt-2">Tổng số mặt hàng</p>
             <p className="text-xl font-bold">{totalProducts}</p>
           </div>
 

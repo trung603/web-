@@ -1,13 +1,13 @@
 import orderModel from "../models/orderModel.js";
 import userModel from "../models/userModel.js";
 import cartModel from "../models/cartModel.js";
-import  productModel from '../models/productModel.js'
+import productModel from '../models/productModel.js'
 import Stripe from "stripe";
 import mongoose from "mongoose";
 
 // Biến toàn cục
 const currency = "USD"; // Đơn vị tiền tệ
-const deliveryCharge = 10; 
+const deliveryCharge = 10;
 
 // Khởi tạo cổng thanh toán Stripe
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -34,7 +34,23 @@ const placeOrder = async (req, res) => {
             status: "Order Placed",
             date: Date.now(),
         };
-
+        const ProductItems = await Promise.all(
+            items.map(async (item) => {
+                return await productModel.findById(item._id);
+            })
+        );
+        console.log('ProductItems', ProductItems);
+        // console.log(ProductItems);
+        for (let i = 0; i < ProductItems.length; i++) {
+            const product = ProductItems[i];
+            if (product) {
+                const newStock = product.stock - items[i].quantity;
+                if (newStock < 0) {
+                    return res.status(400).json({ success: false, message: `Sản phẩm ${product.name} không đủ hàng!` });
+                }
+                await productModel.findByIdAndUpdate(product._id, { stock: newStock });
+            }
+        }
         const newOrder = new orderModel(orderData);
         await newOrder.save();
 
@@ -73,10 +89,10 @@ const placeOrderStripe = async (req, res) => {
         const newOrder = new orderModel(orderData);
         await newOrder.save();
 
-        
+
         // Tạo danh sách sản phẩm để thanh toán
         const line_items = []
-        
+
         items.forEach((item) => {
             line_items.push({
                 price_data: {
@@ -133,13 +149,13 @@ const verifyStripe = async (req, res) => {
         console.error("Lỗi khi xác minh thanh toán:", error);
         res.status(500).json({ success: false, message: "Lỗi hệ thống" });
     }
-}; 
+};
 
 // Lấy tất cả đơn hàng cho bảng quản trị
 const allOrders = async (req, res) => {
     try {
-        
-        const orders = await orderModel.find({});
+
+        const orders = await orderModel.find({}).sort({ createdAt: -1 });
         res.json({ success: true, orders });
     } catch (error) {
         console.error("Lỗi khi lấy tất cả đơn hàng:", error);
@@ -153,7 +169,7 @@ const userOrders = async (req, res) => {
         const { userId } = req.params;
 
         const orders = await orderModel.find({ userId });
-        
+
         res.json({ success: true, orders });
     } catch (error) {
         console.error("Lỗi khi lấy đơn hàng người dùng:", error);
@@ -178,7 +194,41 @@ const updateStatus = async (req, res) => {
         res.status(500).json({ success: false, message: "Lỗi hệ thống" });
     }
 };
+const cancelOrder = async (req, res) => {
+    try {
+        const { orderId } = req.params;
 
+
+        if (!mongoose.Types.ObjectId.isValid(orderId)) {
+            return res.status(400).json({ success: false, message: "ID đơn hàng không hợp lệ" });
+        }
+        console.log(orderId);
+        const order = await orderModel.findOne({ _id: orderId.toString() });
+
+        console.log(order);
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: "Không tìm thấy đơn hàng"
+            });
+        }
+        for (const item of order.items) {
+            await productModel.findByIdAndUpdate(
+                item?._id,
+                { $inc: { stock: item.quantity } } // cộng quantity vào stock
+            );
+        }
+
+        // Cập nhật trạng thái đơn
+        order.status = "Cancelled";
+        await order.save();
+
+        res.json({ success: true, message: "Trạng thái đơn hàng đã được cập nhật" });
+    } catch (error) {
+        console.error("Lỗi khi cập nhật trạng thái:", error);
+        res.status(500).json({ success: false, message: "Lỗi hệ thống" });
+    }
+};
 // Tính tổng số đơn hàng
 const countOrders = async (req, res) => {
     try {
@@ -212,7 +262,7 @@ const getTotalImportCost = async (req, res) => {
                 $group: {
                     _id: null,
                     totalImportCost: {
-                        $sum: { $multiply: ["$importPrice", "$stock"] } 
+                        $sum: { $multiply: ["$importPrice", "$stock"] }
                     }
                 }
             }
@@ -237,7 +287,7 @@ const getImportCostByOrder = async (req, res) => {
         }
 
         const orderImportCost = await orderModel.aggregate([
-            { $match: { _id: new mongoose.Types.ObjectId(orderId) } }, 
+            { $match: { _id: new mongoose.Types.ObjectId(orderId) } },
             { $unwind: "$items" },
             {
                 $addFields: {
@@ -256,10 +306,10 @@ const getImportCostByOrder = async (req, res) => {
             {
                 $group: {
                     _id: "$_id",
-                    totalImportCost: { 
-                        $sum: { 
+                    totalImportCost: {
+                        $sum: {
                             $multiply: [
-                                { $ifNull: ["$productInfo.importPrice", 0] }, 
+                                { $ifNull: ["$productInfo.importPrice", 0] },
                                 { $ifNull: ["$items.quantity", 0] }
                             ]
                         }
@@ -321,9 +371,9 @@ const checkout = async (req, res) => {
         for (let item of cart.items) {
             let product = await productModel.findById(item.itemId);
             if (!product || product.stock < item.quantity) {
-                return res.status(400).json({ 
-                    success: false, 
-                    message: `Sản phẩm ${product?.name || "không xác định"} không đủ hàng!` 
+                return res.status(400).json({
+                    success: false,
+                    message: `Sản phẩm ${product?.name || "không xác định"} không đủ hàng!`
                 });
             }
         }
@@ -342,9 +392,9 @@ const checkout = async (req, res) => {
         // Xóa giỏ hàng sau khi thanh toán
         await cart.findOneAndDelete({ userId });
 
-        res.json({ 
-            success: true, 
-            message: "Thanh toán thành công!", 
+        res.json({
+            success: true,
+            message: "Thanh toán thành công!",
             products: updatedProducts  // Trả về danh sách sản phẩm mới
         });
 
@@ -377,4 +427,4 @@ const getRevenueByDay = async (req, res) => {
     }
 };
 
-export { getProfit, verifyStripe, placeOrder, placeOrderStripe, allOrders, userOrders, updateStatus, countOrders, getTotalRevenue, checkout, getRevenueByDay, getTotalImportCost,getImportCostByOrder };
+export { getProfit, cancelOrder, verifyStripe, placeOrder, placeOrderStripe, allOrders, userOrders, updateStatus, countOrders, getTotalRevenue, checkout, getRevenueByDay, getTotalImportCost, getImportCostByOrder };

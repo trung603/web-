@@ -93,7 +93,7 @@ const Add = ({ token }) => {
         <select onChange={(e) => setCategory(e.target.value)} value={category} className='w-full px-3 py-2'>
           <option value="Men">Nam</option>
           <option value="Women">Nữ</option>
-          <option value="couple">Đồ đôi</option>
+          {/* <option value="couple">Đồ đôi</option> */}
           <option value="kid">Trẻ con</option>
         </select>
       </div>
@@ -107,7 +107,7 @@ const Add = ({ token }) => {
           <option value="womenjacket">Áo khoác nữ</option>
           <option value="sweater">Áo sweater</option>
           <option value="dress">Váy</option>
-          <option value="overalls">Váy yếm</option>
+          {/* <option value="overalls">Váy yếm</option> */}
         </select>
       </div>
       <div>

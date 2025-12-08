@@ -1,8 +1,9 @@
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { backendUrl, currency } from "../App";
 import { toast } from "react-toastify";
 
+// eslint-disable-next-line react/prop-types
 const List = ({ token }) => {
   const [list, setList] = useState([]);
   const [editingId, setEditingId] = useState(null);
@@ -114,7 +115,7 @@ const List = ({ token }) => {
               {currency}
               {item.price}
             </p>
-            <p>{item.discount}</p>
+            <p>{item.stock}</p>
             <div className="flex gap-2">
               <button
                 onClick={() => startEditing(item)}

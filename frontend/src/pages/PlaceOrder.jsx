@@ -218,7 +218,7 @@ for (const productId in cartItems) {
           <Title text1={"PHƯƠNG THỨC"} text2={"THANH TOÁN"} />
           {/* ----------- payment method selection ---------- */}
           <div className="flex gap-3 flex-col lg:flex-row">
-            <div
+            {/* <div
               onClick={() => setMethod("stripe")}
               className="flex items-center gap-3 border p-2 px-3 cursor-pointer"
             >
@@ -228,7 +228,7 @@ for (const productId in cartItems) {
                 }`}
               ></p>
               <img className="h-5 mx-4" src={assets.stripe_logo} alt="" />
-            </div>
+            </div> */}
             {/* <div onClick={()=>setMethod('razorpay')} className='flex items-center gap-3 border p-2 px-3 cursor-pointer'>
               <p className={`min-w-3.5 h-3.5 border rounded-full ${method === 'razorpay' ? 'bg-green-400' : ''}`}></p>
               <img className='h-5 mx-4' src={assets.razorpay_logo} alt="" />

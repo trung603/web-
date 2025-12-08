@@ -6,7 +6,7 @@ import CartTotal from "../components/CartTotal";
 
 const Cart = () => {
   // Lấy dữ liệu từ context
-  const { products, currency, cartItems, updateQuantity, navigate } =useContext(ShopContext);
+  const { products, currency, cartItems, updateQuantity, navigate, isOver } = useContext(ShopContext);
   console.log(cartItems);
   const getProductPrice = (itemId) => {
     const product = products.find((p) => p._id === itemId);
@@ -15,13 +15,14 @@ const Cart = () => {
       ? Math.round(product.price * (1 - product.discount / 100)) // Giá sau giảm
       : Math.round(product.price); // Giá gốc
   };
+  console.log(cartItems);
   return (
     <div className="border-t pt-14">
       <div className="text-2xl mb-3">
         <Title text1={"YOUR"} text2={"CART"} />
       </div>
       <div>
-        {cartItems.map((item, index) => {
+        {cartItems?.map((item, index) => {
           return (
             <div
               key={index}
@@ -56,11 +57,12 @@ const Cart = () => {
                 onChange={(e) =>
                   e.target.value === "" || e.target.value === "0"
                     ? null
-                    : updateQuantity(
-                        item._id,
-                        item.size,
-                        Number(e.target.value)
-                      )
+                    :
+                    updateQuantity(
+                      item._id,
+                      item.size,
+                      Number(e.target.value)
+                    )
                 }
                 className="border max-w-10 sm:max-w-20 px-1 sm:px-2 py-1"
                 type="number"
@@ -86,8 +88,9 @@ const Cart = () => {
           <CartTotal />
           <div className="w-full text-end">
             <button
+              disabled={isOver}
               onClick={() => navigate("/place-order")}
-              className="bg-black text-white text-sm my-8 px-8 py-3"
+              className={`${isOver ? "bg-black/75 cursor-not-allowed" : "bg-black"} text-white text-sm my-8 px-8 py-3`}
             >
               TIẾN HÀNH THANH TOÁN
             </button>

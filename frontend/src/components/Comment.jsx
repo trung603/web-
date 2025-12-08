@@ -2,24 +2,13 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 
-const Comments = ({ productId }) => {
-  const [comments, setComments] = useState([]);
+const Comments = ({ productId ,comments,fetchComments ,setComments}) => {
   const [newComment, setNewComment] = useState("");
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editedText, setEditedText] = useState("");
 
-  useEffect(() => {
-    fetchComments();
-  }, []);
 
-  const fetchComments = async () => {
-    try {
-      const response = await axios.get(`http://localhost:4000/api/comments/${productId}`);
-      setComments(response.data);
-    } catch (error) {
-      console.error("Lỗi khi lấy bình luận:", error);
-    }
-  };
+  
 
   const handleAddComment = async () => {
     if (!newComment.trim()) {

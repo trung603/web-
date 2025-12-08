@@ -13,7 +13,7 @@ const CartTotal = () => {
             <div className='flex flex-col gap-2 mt-2 text-sm'>
                 <div className='flex justify-between'>
                     <p>Tạm tính</p>
-                    <p>{currency}{getCartAmount()}.00</p>
+                    <p>{currency}{getCartAmount().toFixed(0)}.00</p>
                 </div>
                 <hr />
                 <div className='flex justify-between'>
@@ -23,7 +23,7 @@ const CartTotal = () => {
                 <hr />
                 <div className='flex justify-between'>
                     <p>Tổng cộng</p>
-                    <p>{currency}{getCartAmount() === 0 ? 0 : getCartAmount() + delivery_fee}.00</p>
+                    <p>{currency}{(getCartAmount() === 0 ? 0 : getCartAmount() + delivery_fee).toFixed(0)}.00</p>
                 </div>
             </div>
         </div>

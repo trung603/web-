@@ -18,7 +18,7 @@ const addToCart = async (req, res) => {
         if (!cart) {
             // Nếu user chưa có giỏ hàng, tạo mới
             cart = new Cart({
-                userId: objectId, 
+                userId: objectId,
                 items: [{ itemId: new mongoose.Types.ObjectId(itemId), size, quantity }],
             });
         } else {
@@ -48,38 +48,52 @@ const addToCart = async (req, res) => {
 const updateCart = async (req, res) => {
     try {
         const { userId, itemId, size, quantity } = req.body;
-
         if (!mongoose.Types.ObjectId.isValid(userId) || !mongoose.Types.ObjectId.isValid(itemId)) {
             return res.status(400).json({ success: false, message: "ID không hợp lệ!" });
         }
 
         let cart = await Cart.findOne({ userId });
-
         if (!cart) {
             return res.status(404).json({ success: false, message: "Không tìm thấy giỏ hàng!" });
         }
-
+        // 🛒 Tìm sản phẩm cần cập nhật trong giỏ
         const itemIndex = cart.items.findIndex(
             (item) => item.itemId.toString() === itemId && item.size === size
         );
-
-        if (itemIndex > -1) {
-            if (quantity > 0) {
-                cart.items[itemIndex].quantity = quantity; // Cập nhật số lượng
-            } else {
-                cart.items.splice(itemIndex, 1); // Xóa sản phẩm nếu số lượng = 0
-            }
-        } else {
+        if (itemIndex === -1) {
             return res.status(404).json({ success: false, message: "Không tìm thấy sản phẩm trong giỏ hàng!" });
+        }
+        console.log("itemIndex:", itemIndex);
+        
+        // 📦 Kiểm tra tồn kho sản phẩm
+        const product = await productModel.findById(itemId); // đổi sang model bạn dùng thật
+        console.log(product);
+        if (!product) {
+            return res.status(404).json({ success: false, message: "Sản phẩm không tồn tại!" });
+        }
+        if (quantity > product.stock) { // thay product.stock bằng field tồn kho của bạn
+            return res.status(400).json({
+                success: false,
+                message: `Số lượng vượt quá tồn kho! Hiện chỉ còn ${product.stock} sản phẩm.`,
+            });
+        }
+
+        // 🔁 Cập nhật hoặc xóa nếu quantity = 0
+        if (quantity > 0) {
+            cart.items[itemIndex].quantity = quantity;
+        } else {
+            cart.items.splice(itemIndex, 1);
         }
 
         await cart.save();
         res.json({ success: true, message: "Cập nhật giỏ hàng thành công!", cart });
+
     } catch (error) {
         console.error("🔥 Lỗi khi cập nhật giỏ hàng:", error);
         res.status(500).json({ success: false, message: "Lỗi khi cập nhật giỏ hàng!", error });
     }
 };
+
 
 // 📦 Lấy giỏ hàng của người dùng
 const getUserCart = async (req, res) => {
@@ -115,6 +129,7 @@ const getUserCart = async (req, res) => {
                     date: productData.date,
                     quantity: item.quantity,
                     size: item.size,
+                    discount: productData.discount || 0,
                 });
             }
         }
@@ -127,7 +142,7 @@ const getUserCart = async (req, res) => {
     }
 };
 
-  // ❌ Xóa toàn bộ giỏ hàng của người dùng
+// ❌ Xóa toàn bộ giỏ hàng của người dùng
 const clearCart = async (req, res) => {
     try {
         const { userId } = req.params;
@@ -149,5 +164,5 @@ const clearCart = async (req, res) => {
         res.status(500).json({ success: false, message: "Lỗi khi xóa giỏ hàng!", error });
     }
 };
-  
-export { addToCart, updateCart, getUserCart, clearCart};
+
+export { addToCart, updateCart, getUserCart, clearCart };

@@ -5,10 +5,11 @@ import { assets } from "../assets/frontend_assets/assets";
 
 import RelatedProducts from "../components/RelatedProducts";
 import Comment from "../components/Comment";
+import axios from "axios";
 
 const Product = () => {
   const { productId } = useParams();
-  const { products, currency, addToCart } = useContext(ShopContext);
+  const { products, currency, addToCart,backendUrl } = useContext(ShopContext);
   const [productData, setProductData] = useState(null);
   const [image, setImage] = useState("");
   const [size, setSize] = useState("");
@@ -16,18 +17,27 @@ const Product = () => {
   // State để lưu danh sách bình luận
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState("");
-
+ 
+  const fetchComments = async () => {
+      try {
+        const response = await axios.get(`${backendUrl}/api/comments/${productId}`);
+        setComments(response.data);
+      } catch (error) {
+        console.error("Lỗi khi lấy bình luận:", error);
+      }
+    };
   useEffect(() => {
     const product = products.find((item) => item._id === productId);
     if (product) {
       setProductData(product);
       setImage(product.image[0]);
       // Giả sử API trả về danh sách bình luận
-      setComments(product.comments || []);
+      fetchComments();
+      // setComments(product.comments || []);
     }
+    
   }, [productId, products]);
   
-
   if (!productData) {
     return (
       <div className="flex justify-center items-center h-screen text-gray-500">
@@ -65,7 +75,7 @@ const Product = () => {
               <img key={i} src={assets.star_icon} className="w-3.5" />
             ))}
             <img src={assets.star_dull_icon} className="w-3.5" />
-            <p className="pl-2">(122)</p>
+            <p className="pl-2">({comments?.length})</p>
           </div>
          <p className="mt-5 text-3xl font-medium">
           {currency}
@@ -133,7 +143,7 @@ const Product = () => {
       <div className="mt-20">
         <div className="flex">
           <b className="border px-5 py-3 text-sm">Mô tả</b>
-          <p className="border px-5 py-3 text-sm">Đánh giá (122)</p>
+          <p className="border px-5 py-3 text-sm">Đánh giá ({comments?.length})</p>
         </div>
         <div className="flex flex-col gap-4 border px-6 py-6 text-sm text-gray-500">
           <p>
@@ -144,7 +154,7 @@ const Product = () => {
           </p>
         </div>
       </div>
-      <Comment productId={productId} />
+      <Comment productId={productId} comments={comments} setComments={setComments} fetchComments={fetchComments} />
       {/* -------------display related products------------- */}
       <RelatedProducts
         category={productData.category}

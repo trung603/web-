@@ -5,14 +5,16 @@ import Title from "../components/Title";
 import ProductItem from "../components/ProductItem";
 
 const Collection = () => {
-  const { products, search, showSearch } = useContext(ShopContext);
+  const { products, search, showSearch, getProductsData } = useContext(ShopContext);
   const [showFilter, setShowFilter] = useState(false);
   const [filterProducts, setFilterProducts] = useState([]);
   const [category, setCategory] = useState([]);
   const [subCategory, setSubCategory] = useState([]);
   const [sortType, setSortType] = useState("relevent");
   const [priceRange, setPriceRange] = useState([0, 1000000]);
-
+  useEffect(() => {
+    getProductsData();
+  }, []);
   // Hàm toggle chọn category loại danh mục
   const toggleCategory = (e) => {
     if (category.includes(e.target.value)) {
@@ -49,13 +51,13 @@ const Collection = () => {
         subCategory.includes(item.subCategory)
       );
     }
-    
-  //   if (priceRange.length === 2) {
-  //     const [minPrice, maxPrice] = priceRange;
-  //     productsCopy = productsCopy.filter((item) =>
-  //         item.price >= minPrice && item.price <= maxPrice
-  //     );
-  // }
+
+    //   if (priceRange.length === 2) {
+    //     const [minPrice, maxPrice] = priceRange;
+    //     productsCopy = productsCopy.filter((item) =>
+    //         item.price >= minPrice && item.price <= maxPrice
+    //     );
+    // }
     setFilterProducts(productsCopy);
   };
 
@@ -84,7 +86,7 @@ const Collection = () => {
   useEffect(() => {
     sortProduct();
   }, [sortType]);
-
+  console.log(filterProducts);
   return (
     <div className="flex flex-col sm:flex-row gap-1 sm:gap-10 pt-10 border-t">
       <div className="min-w-60">
@@ -100,9 +102,8 @@ const Collection = () => {
           />
         </p>
         <div
-          className={`border border-gray-300 pl-5 py-3 mt-6 ${
-            showFilter ? "" : "hidden"
-          } sm:block`}
+          className={`border border-gray-300 pl-5 py-3 mt-6 ${showFilter ? "" : "hidden"
+            } sm:block`}
         >
           <p className="mb-3 text-sm font-medium">DANH MỤC</p>
           <div className="flex flex-col gap-2 text-sm font-light text-gray-700">
@@ -124,7 +125,7 @@ const Collection = () => {
               />
               Nữ
             </p>
-            <p className="flex gap-2">
+            {/* <p className="flex gap-2">
               <input
                 className="w-3"
                 value={"couple"}
@@ -132,7 +133,7 @@ const Collection = () => {
                 onChange={toggleCategory}
               />
               Đồ đôi
-            </p>
+            </p> */}
             <p className="flex gap-2">
               <input
                 className="w-3"
@@ -145,9 +146,8 @@ const Collection = () => {
           </div>
         </div>
         <div
-          className={`border border-gray-300 pl-5 py-3 my-5 ${
-            showFilter ? "" : "hidden"
-          } sm:block`}
+          className={`border border-gray-300 pl-5 py-3 my-5 ${showFilter ? "" : "hidden"
+            } sm:block`}
         >
           <p className="mb-3 text-sm font-medium">LOẠI</p>
           <div className="flex flex-col gap-2 text-sm font-light text-gray-700">
@@ -214,7 +214,7 @@ const Collection = () => {
               />
               Váy
             </p>
-            <p className="flex gap-2">
+            {/* <p className="flex gap-2">
               <input
                 className="w-3"
                 value={"overalls"}
@@ -222,7 +222,7 @@ const Collection = () => {
                 onChange={toggleSubCategory}
               />
               Váy yếm
-            </p>
+            </p> */}
           </div>
         </div>
       </div>
@@ -246,7 +246,7 @@ const Collection = () => {
               id={item._id}
               price={item.price}
               image={item.image}
-              stock={item.stock}       
+              stock={item.stock}
               isOutOfStock={item.stock === 0}
               discount={item.discount}
               showStock={true}
