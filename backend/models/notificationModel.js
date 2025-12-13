@@ -10,7 +10,7 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["NEW_ORDER", "ORDER_STATUS", "SYSTEM"],
+      enum: ["NEW_ORDER", "ORDER_STATUS", "SYSTEM", "STOCK"],
       required: true,
     },
     title: String,
@@ -23,6 +23,8 @@ const notificationSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-const notificationModel = mongoose.models.notification || mongoose.model("notification", notificationSchema);
+const notificationModel =
+  mongoose.models.notification ||
+  mongoose.model("notification", notificationSchema);
 
 export default notificationModel;

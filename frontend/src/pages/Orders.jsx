@@ -145,7 +145,8 @@ const Orders = () => {
                 >
                   TRẠNG THÁI ĐƠN HÀNG
                 </button>
-                {item.status === "Order Placed" && (
+                {(item.status === "Order Placed" ||
+                  item.status === "Packing") && (
                   <button
                     onClick={(e) => statusHandler(e, item.orderId)}
                     className="border px-4 py-2 text-sm bg-red-500 font-medium text-white rounded-sm border-black transition-all"

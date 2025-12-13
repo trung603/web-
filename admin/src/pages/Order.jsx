@@ -121,16 +121,39 @@ const Order = ({ token }) => {
                 {/* Trạng thái đơn hàng */}
                 <div className="flex flex-col items-center">
                   <select
+                    disabled={
+                      order.status === "Cancelled" ||
+                      order.status === "Delivered"
+                    }
                     onChange={(event) => statusHandler(event, order._id)}
                     value={order.status}
                     className="p-2 mt-2 border border-gray-400 rounded-lg px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 transition"
                   >
-                    <option value="Order Placed">📦 Đơn hàng đã đặt</option>
-                    <option value="Packing">📦 Đang đóng gói</option>
-                    <option value="Shipped">🚚 Đang vận chuyển</option>
-                    <option value="Out for delivery">🚀 Đang giao hàng</option>
+                    {order.status !== "Shipped" &&
+                      order.status !== "Out for delivery" &&
+                      order.status !== "Delivered" && (
+                        <option value="Order Placed">📦 Đơn hàng đã đặt</option>
+                      )}
+                    {order.status !== "Shipped" &&
+                      order.status !== "Out for delivery" &&
+                      order.status !== "Delivered" && (
+                        <option value="Packing">📦 Đang đóng gói</option>
+                      )}
+                    {order.status !== "Out for delivery" &&
+                      order.status !== "Delivered" && (
+                        <option value="Shipped">🚚 Đang vận chuyển</option>
+                      )}
+                    {order.status !== "Delivered" && (
+                      <option value="Out for delivery">
+                        🚀 Đang giao hàng
+                      </option>
+                    )}
                     <option value="Delivered">✅ Đã giao</option>
-                    <option value="Cancelled">Hủy đơn hàng</option>
+                    {(order.status === "Order Placed" ||
+                      order.status === "Packing" ||
+                      order.status === "Cancelled") && (
+                      <option value="Cancelled">Hủy đơn hàng</option>
+                    )}
                   </select>
                 </div>
               </div>
