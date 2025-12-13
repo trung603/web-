@@ -13,15 +13,18 @@ import customerRoutes from "./routes/customerRoutes.js";
 import commentrouter from "./routes/commentRoute.js";
 import adminRoutes from './routes/adminRoute.js'
 import referralRouter from "./routes/referralRoute.js";
+import { initSocket } from "./config/socket.js";
 
-
+import http from "http";
+import notiRouter from "./routes/notificationRoute.js";
 
 //app config
 const app = express();
 const port = process.env.PORT || 4000;
 connectDB();
 connectCloudinary();
-
+const server = http.createServer(app);
+initSocket(server);
 //middleware
 app.use(cors());
 app.use(express.json());
@@ -42,9 +45,10 @@ app.use("/api/comments", commentrouter)
 app.use("/api/user", adminRoutes);
 
 app.use("/api/refe", referralRouter)
+app.use("/api/noti", notiRouter)
 
 app.get("/", (req, res) => {
   res.send("API Working");
 });
 
-app.listen(port, () => console.log("Server started on PORT : " + port));
+server.listen(port, () => console.log("Server started on PORT : " + port));

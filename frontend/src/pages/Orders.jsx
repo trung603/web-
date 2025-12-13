@@ -8,30 +8,40 @@ const Orders = () => {
   const { backendUrl, token, currency } = useContext(ShopContext);
   const [orderData, setOrderData] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const statusMapping = {
     "Order Placed": "📦 Đơn hàng đã đặt",
-    "Packing": "📦 Đang đóng gói",
-    "Shipped": "🚚 Đang vận chuyển",
+    Packing: "📦 Đang đóng gói",
+    Shipped: "🚚 Đang vận chuyển",
     "Out for delivery": "🚀 Đang giao hàng",
-    "Delivered": "✅ Đã giao",
-    "Cancelled": "Đã hủy",
+    Delivered: "✅ Đã giao",
+    Cancelled: "Đã hủy",
   };
-  const handleCancleOrder = async (orderId) => {
+  const statusHandler = async (event, orderId) => {
     try {
+      const response = await axios.post(
+        `${backendUrl}/api/order/status`,
+        {
+          orderId,
+          status: "Cancelled",
 
-      const response = await axios.put(`${backendUrl}/api/order/cancel/${orderId}`, {}, { headers: { Authorization: `Bearer ${token}` } });
+          userId: localStorage.getItem("userId"),
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token", token)}`,
+          },
+        }
+      );
+
       if (response.data.success) {
-        toast.success("Hủy đơn hàng thành công");
-
-        loadOrderData();
-      } else {
-        alert("Lỗi khi hủy đơn hàng");
+        await loadOrderData();
       }
+      toast.success("Cập nhật trạng thái thành công");
     } catch (error) {
-      console.error("❌ Lỗi khi hủy đơn hàng:", error);
+      console.error(error);
+      // toast.error("Lỗi khi cập nhật trạng thái đơn hàng.");
     }
-  }
+  };
   const loadOrderData = async () => {
     try {
       if (!token) {
@@ -39,7 +49,9 @@ const Orders = () => {
       }
 
       const response = await axios.get(
-        `${backendUrl}/api/order/userorders/${localStorage.getItem('userId') || ''}`,
+        `${backendUrl}/api/order/userorders/${
+          localStorage.getItem("userId") || ""
+        }`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -78,7 +90,6 @@ const Orders = () => {
 
   useEffect(() => {
     loadOrderData();
-
   }, [token]);
   console.log(orderData);
   return (
@@ -97,11 +108,7 @@ const Orders = () => {
           >
             {/* Thông tin sản phẩm */}
             <div className="flex items-start gap-6 text-sm w-[95%]">
-              <img
-                src={item.image[0]}
-                alt=''
-                className="w-16 sm:w-20"
-              />
+              <img src={item.image[0]} alt="" className="w-16 sm:w-20" />
               <div>
                 <p className="sm:text-base font-medium">{item.name}</p>
                 <div className="flex items-center gap-3 mt-1 text-base text-gray-700">
@@ -113,11 +120,13 @@ const Orders = () => {
                   <p>Kích cỡ: {item.size}</p>
                 </div>
                 <p className="mt-1">
-                  Ngày đặt: <span className="text-gray-400">{new Date(item.date).toLocaleDateString('vi-VN', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric'
-                  })}
+                  Ngày đặt:{" "}
+                  <span className="text-gray-400">
+                    {new Date(item.date).toLocaleDateString("vi-VN", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                    })}
                   </span>
                 </p>
                 <p className="mt-1">
@@ -130,33 +139,31 @@ const Orders = () => {
             {/* Trạng thái đơn hàng & nút theo dõi */}
             <div className="md:w-1/2 flex flex-col gap-4 items-center">
               <div className="flex items-center gap-4">
-
                 <button
                   onClick={loadOrderData}
                   className="border px-4 py-2 text-sm font-medium rounded-sm hover:bg-gray-200 transition-all"
                 >
                   TRẠNG THÁI ĐƠN HÀNG
                 </button>
-                {item.status === "Order Placed" &&
+                {item.status === "Order Placed" && (
                   <button
-                    onClick={() => handleCancleOrder(item.orderId)}
+                    onClick={(e) => statusHandler(e, item.orderId)}
                     className="border px-4 py-2 text-sm bg-red-500 font-medium text-white rounded-sm border-black transition-all"
                   >
                     HỦY ĐƠN HÀNG
                   </button>
-                }
-
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <p
-                  className={`min-w-2 h-2 rounded-full ${item?.status === "Cancelled" ? "bg-red-500" : "bg-green-500"
-                    }`}
+                  className={`min-w-2 h-2 rounded-full ${
+                    item?.status === "Cancelled" ? "bg-red-500" : "bg-green-500"
+                  }`}
                 />
                 <p className="text-sm sm:text-[15px]">
                   {statusMapping[item.status] || "Không xác định"}
                 </p>
               </div>
-
             </div>
           </div>
         ))
